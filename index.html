@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pro Media Hub - APK</title>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        :root { --bg: #ffffff; --txt: #1a1a1a; --accent: #1db954; --item-active: rgba(29, 185, 84, 0.15); }
+        body.dark-theme { --bg: #121212; --txt: #ffffff; --accent: #bb86fc; }
+        body, html { margin: 0; padding: 0; height: 100%; font-family: 'Segoe UI', sans-serif; background: var(--bg); color: var(--txt); transition: 0.5s; overflow: hidden; }
+        .app-container { display: flex; flex-direction: column; height: 100vh; position: relative; }
+
+        /* MENU LATERAL DESLIZANTE */
+        .drawer { position: absolute; top: 0; left: -100%; width: 280px; height: 100%; background: var(--bg); z-index: 500; transition: 0.4s; box-shadow: 10px 0 30px rgba(0,0,0,0.1); }
+        .drawer.open { left: 0; }
+        .drawer-header { padding: 30px 20px; font-weight: bold; border-bottom: 1px solid rgba(0,0,0,0.05); }
+        .menu-item { display: flex; align-items: center; gap: 15px; padding: 18px 25px; cursor: pointer; font-weight: 500; }
+
+        /* TELA DE LISTA */
+        .overlay { position: absolute; top: 0; left: -100%; width: 100%; height: 100%; background: var(--bg); z-index: 400; transition: 0.4s; display: flex; flex-direction: column; }
+        .overlay.open { left: 0; }
+        .song-item { display: flex; align-items: center; gap: 15px; padding: 15px 20px; border-bottom: 1px solid rgba(0,0,0,0.02); }
+        .song-item.playing { background: var(--item-active); border-left: 4px solid var(--accent); }
+        .song-name { font-weight: 600; font-size: 0.85rem; text-transform: uppercase; }
+
+        /* PLAYER PRINCIPAL */
+        .main-player { flex: 1; display: flex; flex-direction: column; padding: 20px; justify-content: space-around; }
+        .album-art { width: 260px; height: 260px; border-radius: 24px; background: rgba(0,0,0,0.05); margin: 0 auto; display: flex; align-items: center; justify-content: center; }
+        .controls { display: flex; justify-content: space-around; align-items: center; padding: 20px 0; }
+        .play-btn { width: 65px; height: 65px; border-radius: 50%; background: var(--txt); color: var(--bg); border: none; display: flex; align-items: center; justify-content: center; }
+    </style>
+</head>
+<body>
+
+<div class="app-container">
+    <div id="drawer" class="drawer">
+        <div class="drawer-header">Menu Principal</div>
+        <div class="menu-item" onclick="toggleDrawer()"><i data-lucide="play-circle"></i> Player</div>
+        <div class="menu-item" onclick="openScreen('screen-songs')"><i data-lucide="music"></i> Todas as músicas</div>
+        <div class="menu-item"><i data-lucide="list-music"></i> Playlist</div>
+        <div class="menu-item"><i data-lucide="users"></i> Artistas</div>
+        <div class="menu-item"><i data-lucide="layers"></i> Gênero</div>
+        <div class="menu-item"><i data-lucide="disc"></i> Álbuns</div>
+        <div class="menu-item" onclick="toggleTheme()"><i data-lucide="palette"></i> Temas</div>
+    </div>
+
+    <div id="screen-songs" class="overlay">
+        <div style="padding: 20px; display: flex; align-items: center; gap: 15px; border-bottom: 1px solid rgba(0,0,0,0.05);">
+            <i data-lucide="arrow-left" onclick="closeScreen('screen-songs')"></i>
+            <h2 style="margin:0; font-size: 1.1rem;">Minhas Faixas</h2>
+        </div>
+        <div id="music-list" style="flex: 1; overflow-y: auto;">
+            <div style="text-align:center; padding:50px; opacity:0.3">Aguardando permissão do sistema...</div>
+        </div>
+    </div>
+
+    <div style="padding: 20px; display: flex; justify-content: space-between;">
+        <i data-lucide="menu" onclick="toggleDrawer()"></i>
+        <span style="font-weight: bold; font-size: 0.7rem; opacity:0.6">PRO MEDIA HUB</span>
+        <i data-lucide="search"></i>
+    </div>
+
+    <div class="main-player">
+        <div class="album-art"><i data-lucide="music-4" size="60" style="opacity:0.1"></i></div>
+        <div style="text-align:center">
+            <h2 id="cur-title">Sua Música</h2>
+            <p id="cur-artist" style="opacity:0.5">Selecione na lista</p>
+        </div>
+        <div class="controls">
+            <i data-lucide="skip-back" size="30" fill="currentColor"></i>
+            <button class="play-btn"><i data-lucide="play" fill="currentColor"></i></button>
+            <i data-lucide="skip-forward" size="30" fill="currentColor"></i>
+        </div>
+    </div>
+</div>
+
+<script>
+    function toggleDrawer() { document.getElementById('drawer').classList.toggle('open'); }
+    function openScreen(id) { document.getElementById(id).classList.add('open'); toggleDrawer(); }
+    function closeScreen(id) { document.getElementById(id).classList.remove('open'); }
+    function toggleTheme() { document.body.classList.toggle('dark-theme'); }
+
+    // Esta função será chamada pelo Kodular quando as músicas forem encontradas
+    window.atualizarListaMusicas = function(jsonMusicas) {
+        const lista = JSON.parse(jsonMusicas);
+        const cont = document.getElementById('music-list');
+        cont.innerHTML = lista.map((m, i) => `
+            <div class="song-item" onclick="tocar(${i})">
+                <i data-lucide="music" size="18" style="opacity:0.2"></i>
+                <div class="song-name">${m.nome.toUpperCase()}</div>
+            </div>
+        `).join('');
+        lucide.createIcons();
+    }
+
+    lucide.createIcons();
+</script>
+</body>
+</html>
